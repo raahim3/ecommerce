@@ -26,8 +26,8 @@
     {{-- OpenGraph Tags --}}
     @php
       $seoSettings = \App\Models\Setting::get('seo', []);
-      $isProductPage = ($ogType ?? null) === 'product';
-      if (!$isProductPage && !empty($seoSettings['ogImage'])) {
+      $isContentPage = in_array(($ogType ?? null), ['product', 'article'], true);
+      if (!$isContentPage && !empty($seoSettings['ogImage'])) {
         $ogImage = $seoSettings['ogImage'];
       }
 
@@ -50,7 +50,7 @@
 
       $normalizedOgImage = $normalizeSocialImage($ogImage ?? null);
       $normalizedOgImage = $normalizedOgImage ?: asset('build/assets/hero.jpg');
-      $twitterImageValue = $isProductPage
+      $twitterImageValue = $isContentPage
         ? ($twitterImage ?? $ogImage ?? null)
         : (($seoSettings['twitterImage'] ?? null) ?: (($seoSettings['ogImage'] ?? null) ?: ($twitterImage ?? $ogImage ?? null)));
       $normalizedTwitterImage = $normalizeSocialImage($twitterImageValue) ?: $normalizedOgImage;
@@ -93,7 +93,19 @@
     
     {{-- JSON-LD Schema --}}
     @if(isset($jsonLd))
-      <script type="application/ld+json">{!! json_encode($jsonLd) !!}</script>
+      <script id="structured-data" type="application/ld+json">{!! json_encode($jsonLd, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+    @endif
+    @if(isset($articlePublishedTime))
+      <meta property="article:published_time" content="{{ $articlePublishedTime }}">
+    @endif
+    @if(isset($articleModifiedTime))
+      <meta property="article:modified_time" content="{{ $articleModifiedTime }}">
+    @endif
+    @if(isset($articleAuthor))
+      <meta property="article:author" content="{{ $articleAuthor }}">
+    @endif
+    @if(isset($articleSection))
+      <meta property="article:section" content="{{ $articleSection }}">
     @endif
 
     @php

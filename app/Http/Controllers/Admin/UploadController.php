@@ -17,7 +17,7 @@ class UploadController extends Controller
         $request->validate([
             'image' => ['nullable', 'file', 'mimes:jpeg,png,jpg,gif,webp,svg,pdf', 'max:20480'],
             'file' => ['nullable', 'file', 'mimes:jpeg,png,jpg,gif,webp,svg,pdf', 'max:20480'],
-            'folder' => ['nullable', 'string', 'in:products,branding,general,homepage,expenses,about,reviews,seo-social'],
+            'folder' => ['nullable', 'string', 'in:products,branding,general,homepage,expenses,about,reviews,blog,seo-social'],
         ]);
 
         $file = $request->file('image') ?? $request->file('file');
@@ -27,6 +27,13 @@ class UploadController extends Controller
 
         $folder = $request->input('folder', 'products');
         $size = $file->getSize();
+
+        if ($folder === 'blog') {
+            $request->validate([
+                'image' => ['required_without:file', 'file', 'image', 'mimes:jpeg,jpg,png,webp', 'max:20480', 'dimensions:max_width=10000,max_height=10000'],
+                'file' => ['required_without:image', 'file', 'image', 'mimes:jpeg,jpg,png,webp', 'max:20480', 'dimensions:max_width=10000,max_height=10000'],
+            ]);
+        }
 
         if ($folder === 'seo-social') {
             $request->validate([

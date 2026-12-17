@@ -27,6 +27,8 @@ import {
   Receipt,
   Star,
   Eye,
+  BookOpen,
+  FileText,
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -37,6 +39,9 @@ const ADMIN_NAV = [
   { label: "Orders", href: "/admin/orders", icon: Package, badge: "Live" },
   { label: "Products", href: "/admin/products", icon: Layers },
   { label: "Categories", href: "/admin/categories", icon: Tag },
+  { label: "Blog Posts", href: "/admin/blog/posts", icon: FileText },
+  { label: "Blog Categories", href: "/admin/blog/categories", icon: Tag },
+  { label: "Blog Analytics", href: "/admin/blog/analytics", icon: BookOpen },
   { label: "Inventory", href: "/admin/inventory", icon: Package },
   { label: "Expenses", href: "/admin/expenses", icon: Receipt },
   { label: "Reviews", href: "/admin/reviews", icon: Star },

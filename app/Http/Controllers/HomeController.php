@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\BlogPost;
 use App\Models\Product;
 use App\Models\Review;
 use App\Models\Setting;
@@ -38,6 +39,12 @@ class HomeController extends Controller
         });
 
         $homepage = Setting::get('homepage', []);
+        $latestBlogPosts = BlogPost::published()
+            ->with(['category' => fn ($query) => $query->active()->select(['id', 'name', 'slug'])])
+            ->select(['id', 'blog_category_id', 'title', 'slug', 'excerpt', 'featured_image', 'featured_image_alt', 'published_at'])
+            ->orderByDesc('published_at')
+            ->take(3)
+            ->get();
         $trendingIds = collect($homepage['trendingProductIds'] ?? [])
             ->filter(fn ($id) => is_numeric($id))
             ->map(fn ($id) => (int) $id)
@@ -145,6 +152,7 @@ class HomeController extends Controller
             'bestSellerCategories' => $bestSellerCategories,
             'recentReviews' => $reviews,
             'heroProduct' => $heroProduct,
+            'latestBlogPosts' => $latestBlogPosts,
         ])->withViewData([
             'metaTitle' => $seo['metaTitle'] ?? $storeName,
             'metaDescription' => $seo['metaDescription'] ?? 'Curated audio, timepieces, Mongolian cashmere knitwear, and artisanal home goods.',

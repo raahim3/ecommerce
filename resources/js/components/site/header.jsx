@@ -7,7 +7,7 @@ import { useScrolled } from "@/hooks/use-reveal";
 import { useCart } from "./cart";
 import { formatPrice } from "@/lib/shop-data";
 
-const PAGE_URLS = { shop: "/shop", about: "/about", contact: "/contact", wishlist: "/wishlist", account: "/account" };
+const PAGE_URLS = { shop: "/shop", about: "/about", contact: "/contact", wishlist: "/wishlist", account: "/account", blog: "/blog" };
 
 function menuHref(item, categories) {
   if (item.type === "category") {

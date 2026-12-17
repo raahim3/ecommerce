@@ -17,6 +17,9 @@ use App\Http\Controllers\Admin\ExpenseController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\AdminPushController;
 use App\Http\Controllers\Admin\PageViewsController;
+use App\Http\Controllers\Admin\BlogCategoryController;
+use App\Http\Controllers\Admin\BlogPostController;
+use App\Http\Controllers\Admin\BlogAnalyticsController;
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
@@ -26,6 +29,19 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     // File Upload API
     Route::post('/api/upload', [UploadController::class, 'upload'])->middleware('throttle:uploads')->name('upload');
+
+    // Blog
+    Route::get('/blog/categories', [BlogCategoryController::class, 'index'])->name('blog.categories');
+    Route::post('/blog/categories', [BlogCategoryController::class, 'store'])->name('blog.categories.store');
+    Route::patch('/blog/categories/{id}', [BlogCategoryController::class, 'update'])->name('blog.categories.update');
+    Route::delete('/blog/categories/{id}', [BlogCategoryController::class, 'destroy'])->name('blog.categories.destroy');
+    Route::get('/blog/posts', [BlogPostController::class, 'index'])->name('blog.posts');
+    Route::get('/blog/posts/create', [BlogPostController::class, 'create'])->name('blog.posts.create');
+    Route::get('/blog/posts/{id}/edit', [BlogPostController::class, 'edit'])->name('blog.posts.edit');
+    Route::post('/blog/posts', [BlogPostController::class, 'store'])->name('blog.posts.store');
+    Route::patch('/blog/posts/{id}', [BlogPostController::class, 'update'])->name('blog.posts.update');
+    Route::delete('/blog/posts/{id}', [BlogPostController::class, 'destroy'])->name('blog.posts.destroy');
+    Route::get('/blog/analytics', [BlogAnalyticsController::class, 'index'])->name('blog.analytics');
 
     // Notifications
     Route::get('/api/notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');

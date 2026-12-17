@@ -1,6 +1,6 @@
 import { Link, usePage } from "@inertiajs/react";
 
-const PAGE_URLS = { shop: "/shop", about: "/about", contact: "/contact", wishlist: "/wishlist", account: "/account" };
+const PAGE_URLS = { shop: "/shop", about: "/about", contact: "/contact", wishlist: "/wishlist", account: "/account", blog: "/blog" };
 const DEFAULT_COLUMNS = {
   footerShopLinks: [{ label: "Shop All", type: "page", target: "shop" }, { label: "Sale & Offers", type: "custom", target: "/shop?sale=true" }],
   footerServiceLinks: [{ label: "My Account", type: "page", target: "account" }, { label: "Saved Wishlist", type: "page", target: "wishlist" }],

@@ -54,6 +54,7 @@ Route::post('/logout', [LogoutController::class, 'destroy'])->middleware('auth')
 
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ShopController;
+use App\Http\Controllers\BlogController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\OrderReviewController;
 use App\Http\Controllers\CouponController;
@@ -62,6 +63,9 @@ use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\NewsletterController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
+Route::get('/blog/category/{slug}', [BlogController::class, 'category'])->name('blog.category');
+Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
 Route::get('/shop', [ShopController::class, 'index'])->name('shop');
 Route::get('/api/products/{slug}/reviews', [ProductController::class, 'reviews'])->name('products.reviews');
 Route::post('/api/products/{slug}/reviews', [ProductController::class, 'submitReview'])->middleware(['auth', 'throttle:uploads'])->name('products.reviews.store');
@@ -258,6 +262,7 @@ Route::get('/robots.txt', function () {
 Route::get('/sitemap.xml', function () {
     $urls = collect([
         ['loc' => url('/'), 'changefreq' => 'weekly', 'priority' => '1.0'],
+        ['loc' => route('blog.index'), 'changefreq' => 'daily', 'priority' => '0.8'],
         ['loc' => url('/shop'), 'changefreq' => 'daily', 'priority' => '0.9'],
         ['loc' => url('/about'), 'changefreq' => 'monthly', 'priority' => '0.5'],
         ['loc' => url('/contact'), 'changefreq' => 'monthly', 'priority' => '0.4'],
@@ -265,6 +270,23 @@ Route::get('/sitemap.xml', function () {
         ['loc' => url('/privacy-policy'), 'changefreq' => 'monthly', 'priority' => '0.3'],
         ['loc' => url('/return-policy'), 'changefreq' => 'monthly', 'priority' => '0.3']
     ])->concat(
+        \App\Models\BlogCategory::active()
+            ->whereHas('posts', fn ($query) => $query->published())
+            ->get(['slug', 'updated_at'])
+            ->map(fn ($category) => [
+                'loc' => route('blog.category', ['slug' => $category->slug]),
+                'lastmod' => optional($category->updated_at)->toAtomString(),
+                'changefreq' => 'weekly',
+                'priority' => '0.6',
+            ])
+    )->concat(
+        \App\Models\BlogPost::published()->get(['slug', 'updated_at'])->map(fn ($post) => [
+            'loc' => route('blog.show', ['slug' => $post->slug]),
+            'lastmod' => optional($post->updated_at)->toAtomString(),
+            'changefreq' => 'monthly',
+            'priority' => '0.7',
+        ])
+    )->concat(
         \App\Models\Product::active()->get(['slug', 'updated_at'])->map(fn ($product) => [
             'loc' => url('/product/' . $product->slug),
             'lastmod' => optional($product->updated_at)->toAtomString(),

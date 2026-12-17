@@ -9,9 +9,10 @@ import { Benefits } from "@/components/site/benefits";
 import { Reviews } from "@/components/site/reviews";
 import { Newsletter } from "@/components/site/newsletter";
 import { SocialGallery } from "@/components/site/social-gallery";
+import { Journal } from "@/components/site/journal";
 import { SiteLayout } from "@/layouts/site-layout";
 
-export function Home({ categories, trendingProducts, flashSaleProducts, bestSellers, bestSellerCategories, recentReviews }) {
+export function Home({ categories, trendingProducts, flashSaleProducts, bestSellers, bestSellerCategories, recentReviews, latestBlogPosts = [] }) {
   const { app_settings: appSettings = {} } = usePage().props;
   const homepage = appSettings.homepage || {};
 
@@ -23,6 +24,7 @@ export function Home({ categories, trendingProducts, flashSaleProducts, bestSell
       {homepage.flashSaleEnabled !== false && <FlashSale items={flashSaleProducts} />}
       {homepage.bestSellerEnabled !== false && <BestSellers items={bestSellers} categories={bestSellerCategories || categories} />}
       {homepage.editorialEnabled !== false && <Editorial />}
+      <Journal posts={latestBlogPosts} />
       {homepage.benefitsEnabled !== false && <Benefits />}
       {homepage.reviewsEnabled !== false && <Reviews items={recentReviews} />}
       {homepage.newsletterEnabled !== false && <Newsletter />}
