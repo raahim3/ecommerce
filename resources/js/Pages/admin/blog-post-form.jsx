@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { Link } from "@inertiajs/react";
+import { Link, router } from "@inertiajs/react";
 import { ArrowLeft, CalendarClock, Check, Eye, ImagePlus, Save, SearchCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { AdminLayout } from "@/layouts/admin-layout";

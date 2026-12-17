@@ -42,6 +42,47 @@ class BlogManagementTest extends TestCase
             );
     }
 
+    public function test_blog_page_settings_are_editable_and_categories_are_ordered_by_published_post_count(): void
+    {
+        $admin = $this->createAdmin();
+        $this->actingAs($admin)->postJson(route('admin.settings.save'), [
+            'group' => 'blog',
+            'data' => [
+                'eyebrow' => 'Stories & ideas',
+                'title' => 'From our studio',
+                'description' => 'News and helpful articles from our team.',
+                'supportingText' => 'Read something new.',
+                'metaTitle' => 'Studio Journal | Example',
+                'metaDescription' => 'Original articles from the Example studio.',
+                'metaKeywords' => 'studio, journal',
+            ],
+        ])->assertOk()->assertJsonPath('success', true);
+
+        $popular = BlogCategory::create(['name' => 'Popular', 'slug' => 'popular', 'is_active' => true]);
+        $alpha = BlogCategory::create(['name' => 'Alpha', 'slug' => 'alpha', 'is_active' => true]);
+        $empty = BlogCategory::create(['name' => 'Empty', 'slug' => 'empty', 'is_active' => true]);
+        $this->createPost(['title' => 'Popular story one', 'slug' => 'popular-one', 'blog_category_id' => $popular->id]);
+        $this->createPost(['title' => 'Popular story two', 'slug' => 'popular-two', 'blog_category_id' => $popular->id]);
+        $this->createPost(['title' => 'Alpha story', 'slug' => 'alpha-one', 'blog_category_id' => $alpha->id]);
+        $this->createPost(['title' => 'Alpha draft', 'slug' => 'alpha-draft', 'blog_category_id' => $alpha->id, 'status' => 'draft']);
+
+        $this->get(route('blog.index'))
+            ->assertOk()
+            ->assertSee('<title>Studio Journal | Example</title>', false)
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Blog/index')
+                ->where('blogPage.eyebrow', 'Stories & ideas')
+                ->where('blogPage.title', 'From our studio')
+                ->where('blogPage.description', 'News and helpful articles from our team.')
+                ->where('categories.0.slug', 'popular')
+                ->where('categories.0.posts_count', 2)
+                ->where('categories.1.slug', 'alpha')
+                ->where('categories.1.posts_count', 1)
+                ->where('categories.2.slug', 'empty')
+                ->where('categories.2.posts_count', 0)
+            );
+    }
+
     public function test_category_page_only_lists_its_published_posts(): void
     {
         $guides = BlogCategory::create(['name' => 'Guides', 'slug' => 'guides', 'is_active' => true]);

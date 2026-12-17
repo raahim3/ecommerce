@@ -64,23 +64,25 @@ function Pagination({ links = [] }) {
   );
 }
 
-export function BlogIndex({ posts = { data: [], links: [] }, categories = [], activeCategory = null }) {
+export function BlogIndex({ posts = { data: [], links: [] }, categories = [], activeCategory = null, blogPage = {} }) {
   const entries = posts.data || [];
   const [featured, ...rest] = entries;
+  const pageTitle = blogPage.title || "The Journal";
+  const pageDescription = blogPage.description || "Thoughtful guides, quiet discoveries, and the stories behind the things we choose to live with.";
 
   return (
     <main className="min-h-screen bg-[#f8f7f3] pb-14 pt-28 text-[#20231f] sm:pt-32">
       <header className="shell">
         <div className="border-b border-[#20231f]/15 pb-6 pt-2 sm:pb-8">
-          <p className="text-[10px] font-bold tracking-[0.28em] text-[#777a71] uppercase">A considered point of view</p>
+          <p className="text-[10px] font-bold tracking-[0.28em] text-[#777a71] uppercase">{blogPage.eyebrow || "A considered point of view"}</p>
           <div className="mt-3 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
-              <h1 className="font-serif text-5xl leading-[0.95] tracking-[-0.05em] sm:text-7xl">{activeCategory?.name || "The Journal"}<span className="text-[#9b6848]">.</span></h1>
+              <h1 className="font-serif text-5xl leading-[0.95] tracking-[-0.05em] sm:text-7xl">{activeCategory?.name || pageTitle}<span className="text-[#9b6848]">.</span></h1>
               <p className="mt-3 max-w-xl text-sm leading-6 text-[#666a62]">
-                {activeCategory?.description || "Thoughtful guides, quiet discoveries, and the stories behind the things we choose to live with."}
+                {activeCategory?.description || pageDescription}
               </p>
             </div>
-            <p className="flex items-center gap-2 text-xs text-[#777a71]"><Clock3 className="size-4" /> A little inspiration, whenever you need it.</p>
+            {blogPage.supportingText && <p className="flex items-center gap-2 text-xs text-[#777a71]"><Clock3 className="size-4" /> {blogPage.supportingText}</p>}
           </div>
         </div>
         <nav aria-label="Journal categories" className="flex gap-2 overflow-x-auto py-3">

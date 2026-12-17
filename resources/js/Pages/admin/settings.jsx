@@ -52,6 +52,7 @@ const TABS = [
   { id: "homepage", label: "Homepage", icon: Image },
   { id: "navigation", label: "Navigation & Footer", icon: Globe },
   { id: "contact", label: "Contact Page", icon: Mail },
+  { id: "blog", label: "Blog Page", icon: FileText },
   { id: "about", label: "About Page", icon: FileText },
   { id: "terms", label: "Terms of Service", icon: FileText },
   { id: "privacy", label: "Privacy Policy", icon: FileText },
@@ -307,6 +308,16 @@ export function AdminSettingsPage({ settings = {}, app_settings: appSettings = {
     chatTitle: "Live Stylist Chat", chatDescription: "Instant guidance on garment sizing and curated pairings.", chatButtonLabel: "Start Live Chat Session →",
     messageTitle: "Send a Message", faqTitle: "Frequently Asked Questions", faqDescription: "Find quick answers to common questions.", faqs: [],
     ...(settings.contact || {}),
+  });
+  const [blogPage, setBlogPage] = useState({
+    eyebrow: "A considered point of view",
+    title: "The Journal",
+    description: "Thoughtful guides, quiet discoveries, and the stories behind the things we choose to live with.",
+    supportingText: "A little inspiration, whenever you need it.",
+    metaTitle: `Journal | ${general.storeName || "Store"}`,
+    metaDescription: `Ideas, guides, and stories from ${general.storeName || "Store"}.`,
+    metaKeywords: "",
+    ...(settings.blog || {}),
   });
   const [legal, setLegal] = useState({
     about: { eyebrow: `The ${general.storeName || "Store"} Manifesto`, title: "Purity in form. Integrity in craft.", intro: "We exist to counter the culture of disposable trends.", image: "", body: "<h2>Our story</h2><p>We make considered essentials with integrity, quality, and care.</p>", ...(settings.about || {}) },
@@ -1155,6 +1166,28 @@ export function AdminSettingsPage({ settings = {}, app_settings: appSettings = {
                 <div className="flex items-center justify-between border-b border-slate-100 pb-4"><div><h2 className="text-base font-bold text-slate-900">Contact Page</h2><p className="mt-0.5 text-xs text-slate-500">Manage contact copy and frequently asked questions.</p></div><button type="button" onClick={() => handleSaveSettings("contact", contact)} disabled={savingGroup === "contact"} className="flex h-9 items-center gap-1.5 rounded-xl bg-slate-900 px-4 text-xs font-bold text-white disabled:opacity-50"><Save className="size-3.5" />{savingGroup === "contact" ? "Saving..." : "Save Changes"}</button></div>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{[["eyebrow", "Eyebrow"], ["title", "Page Title"], ["description", "Page Description"], ["emailTitle", "Email Card Title"], ["emailDescription", "Email Card Description"], ["email", "Support Email"], ["phoneTitle", "Phone Card Title"], ["phoneDescription", "Phone Card Description"], ["phone", "Phone Number"], ["chatTitle", "Chat Card Title"], ["chatDescription", "Chat Card Description"], ["chatButtonLabel", "Chat Button Label"], ["messageTitle", "Message Form Title"], ["faqTitle", "FAQ Title"], ["faqDescription", "FAQ Description"], ["metaTitle", "Meta Title"], ["metaDescription", "Meta Description"], ["metaKeywords", "Meta Keywords"]].map(([field, label]) => <div key={field} className={field === "description" || field === "faqDescription" || field === "metaDescription" || field === "chatDescription" ? "sm:col-span-2" : ""}><label className="text-xs font-bold uppercase tracking-wider text-slate-500">{label}</label><input value={contact[field] || ""} onChange={(e) => setContact({ ...contact, [field]: e.target.value })} className="mt-1 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs" /></div>)}</div>
                 <div className="space-y-3 border-t border-slate-100 pt-5"><div className="flex items-center justify-between"><h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">Frequently Asked Questions</h3><button type="button" onClick={() => setContact({ ...contact, faqs: [...(contact.faqs || []), { id: Date.now(), category: "General", q: "", a: "" }] })} className="flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-bold"><Plus className="size-3.5" /> Add FAQ</button></div>{(contact.faqs || []).map((faq, index) => <div key={faq.id || index} className="rounded-2xl border border-slate-200 bg-slate-50 p-4"><div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_auto]"><input value={faq.category || ""} placeholder="Category" onChange={(e) => setContact({ ...contact, faqs: contact.faqs.map((x, i) => i === index ? { ...x, category: e.target.value } : x) })} className="h-9 rounded-lg border border-slate-200 bg-white px-2 text-xs" /><input value={faq.q || ""} placeholder="Question" onChange={(e) => setContact({ ...contact, faqs: contact.faqs.map((x, i) => i === index ? { ...x, q: e.target.value } : x) })} className="h-9 rounded-lg border border-slate-200 bg-white px-2 text-xs" /><button type="button" onClick={() => setContact({ ...contact, faqs: contact.faqs.filter((x) => x.id !== faq.id) })} className="grid size-9 place-items-center rounded-lg text-red-500 hover:bg-red-50"><Trash2 className="size-3.5" /></button></div><textarea value={faq.a || ""} placeholder="Answer" onChange={(e) => setContact({ ...contact, faqs: contact.faqs.map((x, i) => i === index ? { ...x, a: e.target.value } : x) })} rows={3} className="mt-3 w-full rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs" /></div>)}{(contact.faqs || []).length === 0 && <p className="rounded-xl border border-dashed border-slate-200 p-5 text-center text-xs text-slate-400">No custom FAQs configured. Add one to replace the default FAQ list.</p>}</div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === "blog" && (
+            <div className="space-y-5">
+              <div className="space-y-5 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                  <div><h2 className="text-base font-bold text-slate-900">Blog Page</h2><p className="mt-0.5 text-xs text-slate-500">Edit the blog archive heading, introductory copy, and search metadata.</p></div>
+                  <button type="button" onClick={() => handleSaveSettings("blog", blogPage)} disabled={savingGroup === "blog"} className="flex h-9 items-center gap-1.5 rounded-xl bg-slate-900 px-4 text-xs font-bold text-white disabled:opacity-50"><Save className="size-3.5" />{savingGroup === "blog" ? "Saving..." : "Save Page"}</button>
+                </div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {[
+                    ["eyebrow", "Eyebrow"],
+                    ["title", "Page Heading"],
+                    ["supportingText", "Supporting Text"],
+                    ["metaTitle", "SEO Title"],
+                    ["metaKeywords", "SEO Keywords"],
+                  ].map(([field, label]) => <label key={field} className="text-xs font-bold uppercase tracking-wider text-slate-500">{label}<input value={blogPage[field] || ""} onChange={(event) => setBlogPage({ ...blogPage, [field]: event.target.value })} className="mt-1 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-normal normal-case tracking-normal" /></label>)}
+                  <label className="text-xs font-bold uppercase tracking-wider text-slate-500 sm:col-span-2">Page Description<textarea rows={3} value={blogPage.description || ""} onChange={(event) => setBlogPage({ ...blogPage, description: event.target.value })} className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-normal normal-case tracking-normal" /></label>
+                  <label className="text-xs font-bold uppercase tracking-wider text-slate-500 sm:col-span-2">SEO Description<textarea rows={3} maxLength={320} value={blogPage.metaDescription || ""} onChange={(event) => setBlogPage({ ...blogPage, metaDescription: event.target.value })} className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-normal normal-case tracking-normal" /></label>
+                </div>
               </div>
             </div>
           )}

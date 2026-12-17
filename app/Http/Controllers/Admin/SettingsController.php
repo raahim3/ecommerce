@@ -18,6 +18,7 @@ class SettingsController extends Controller
 {
     public function index(): Response
     {
+        $storeName = Setting::get('general', [])['storeName'] ?? 'Store';
         $coupons = Coupon::orderByDesc('created_at')->get();
         $products = Product::active()->orderBy('name')->get(['id', 'name', 'price']);
         $categories = Category::where('is_active', true)
@@ -95,6 +96,15 @@ class SettingsController extends Controller
                 'metaTitle' => 'Contact STORENAME Client Care',
                 'metaDescription' => 'Get help with orders, shipping, returns, sizing and product questions from STORENAME Client Care.',
                 'metaKeywords' => 'contact support, customer care, order help, shipping support, product sizing, STORENAME',
+            ]),
+            'blog' => Setting::get('blog', [
+                'eyebrow' => 'A considered point of view',
+                'title' => 'The Journal',
+                'description' => 'Thoughtful guides, quiet discoveries, and the stories behind the things we choose to live with.',
+                'supportingText' => 'A little inspiration, whenever you need it.',
+                'metaTitle' => 'Journal | '.$storeName,
+                'metaDescription' => 'Ideas, guides, and stories from '.$storeName.'.',
+                'metaKeywords' => '',
             ]),
             'about' => Setting::get('about', ['eyebrow' => 'The STORENAME Manifesto', 'title' => 'Purity in form. Integrity in craft.', 'intro' => 'We exist to counter the culture of disposable trends.', 'image' => '', 'imageAlt' => 'STORENAME workspace and design sketches', 'body' => '<h2>Our story</h2><p>We make considered essentials with integrity, quality, and care.</p>', 'metaTitle' => 'Our Story | STORENAME', 'metaDescription' => 'Discover STORENAME\'s approach to considered design, enduring materials and responsible craftsmanship.', 'metaKeywords' => 'about STORENAME, our story, craftsmanship, considered design, responsible materials', 'storyEyebrow' => 'Where it began', 'storyTitle' => 'A refusal to compromise on materials.', 'storyBody1' => 'Founded in 2021 by a collective of industrial designers and textile purists, STORENAME began with a single question: Why should modern luxury be so noisy, fragile, and marked up?', 'storyBody2' => 'We eliminated the traditional retail middlemen, licensing fees, and seasonal fashion calendars. By producing in controlled, limited runs with master makers across Italy, France, Japan, and Portugal, we deliver uncompromising grade-A quality directly to your doorstep.', 'storyStat1Value' => '100%', 'storyStat1Label' => 'Direct-from-maker supply chain', 'storyStat2Value' => 'Zero', 'storyStat2Label' => 'Deadstock inventory landfills', 'standardsEyebrow' => 'Our Standard', 'standardsTitle' => 'Four Unwavering Commitments', 'standards1Title' => 'Material Sourcing', 'standards1Description' => 'Certified Grade-A Mongolian cashmere, Tuscan vegetable-tanned leather, and Japanese beta-titanium wireframes.', 'standards2Title' => 'Small-Batch Runs', 'standards2Description' => 'Manufactured strictly to demand. We produce fewer items with obsessive attention to stitching and tolerances.', 'standards3Title' => 'Eco Packaging', 'standards3Description' => 'Every order arrives in 100% recycled unbleached kraft boxes printed exclusively with biodegradable soy inks.', 'standards4Title' => '2-Year Warranty', 'standards4Description' => 'We stand behind every item we create with an unconditional two-year repair or replacement guarantee.', 'footprintEyebrow' => 'Global Footprint', 'footprintTitle' => 'Where Our Makers Create', 'footprintDescription' => 'Partnering with generational workshops renowned for specific mastery.', 'footprint1Label' => 'Biella, Italy', 'footprint1Title' => 'Cashmere & Knitwear', 'footprint1Description' => 'Spun in family-run mills operating along the pristine alpine waters of Piedmont since 1948.', 'footprint2Label' => 'Kyoto, Japan', 'footprint2Title' => 'Ceramics & Diffusers', 'footprint2Description' => 'Hand-thrown organic stoneware ceramics and Hinoki wood oil distillations by master artisans.', 'footprint3Label' => 'Porto, Portugal', 'footprint3Title' => 'Footwear & Leather', 'footprint3Description' => 'Constructed on natural Margom rubber cup soles with double-stitched vegetable calfskins.', 'footprint4Label' => 'Geneva, Switzerland', 'footprint4Title' => 'Horology & Crystals', 'footprint4Description' => 'Swiss quartz movement assembly and anti-reflective domed sapphire crystal fabrication.', 'ctaTitle' => 'Experience the STORENAME difference.', 'ctaDescription' => 'Explore our current collection of audio, timepieces, knitwear, and lifestyle objects.', 'actionLabel' => 'Shop Current Collection', 'actionUrl' => '/shop']),
             'terms' => Setting::get('terms', ['eyebrow' => 'Legal', 'title' => 'Terms of Service', 'intro' => 'The terms that govern your use of STORENAME.', 'body' => '<h2>Using our store</h2><p>By using this website, you agree to these terms and our policies.</p>']),
@@ -276,7 +286,7 @@ class SettingsController extends Controller
     public function saveSettings(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'group' => ['required', 'string', 'in:general,homepage,navigation,contact,about,terms,privacy,seo,security,smtp,payments,shipping,pusher'],
+            'group' => ['required', 'string', 'in:general,homepage,navigation,contact,blog,about,terms,privacy,seo,security,smtp,payments,shipping,pusher'],
             'data' => ['required', 'array'],
         ]);
 

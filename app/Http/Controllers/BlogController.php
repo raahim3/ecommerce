@@ -29,21 +29,25 @@ class BlogController extends Controller
 
         $categories = BlogCategory::active()
             ->withCount(['posts' => fn ($query) => $query->published()])
+            ->orderByDesc('posts_count')
             ->orderBy('name')
             ->get(['id', 'name', 'slug']);
 
         $storeName = Setting::get('general', [])['storeName'] ?? 'Store';
-        $title = 'Journal | '.$storeName;
-        $description = 'Ideas, guides, and stories from '.$storeName.'.';
+        $blogPage = $this->blogPageSettings($storeName);
+        $title = $blogPage['metaTitle'] ?: ($blogPage['title'].' | '.$storeName);
+        $description = $blogPage['metaDescription'] ?: $blogPage['description'];
         $canonicalUrl = $this->canonicalUrl(route('blog.index', [], false));
 
         return Inertia::render('Blog/index', [
             'posts' => $posts,
             'categories' => $categories,
             'activeCategory' => null,
+            'blogPage' => $blogPage,
         ])->withViewData($this->seoViewData(
             title: $title,
             description: $description,
+            keywords: $blogPage['metaKeywords'] ?: null,
             canonicalUrl: $canonicalUrl,
             ogType: 'website',
         ));
@@ -69,10 +73,12 @@ class BlogController extends Controller
 
         $categories = BlogCategory::active()
             ->withCount(['posts' => fn ($query) => $query->published()])
+            ->orderByDesc('posts_count')
             ->orderBy('name')
             ->get(['id', 'name', 'slug']);
 
         $storeName = Setting::get('general', [])['storeName'] ?? 'Store';
+        $blogPage = $this->blogPageSettings($storeName);
         $title = $category->seo_title ?: ($category->name.' | Journal | '.$storeName);
         $description = $category->seo_description ?: ($category->description ?: 'Explore '.$category->name.' stories from '.$storeName.'.');
         $canonicalUrl = $this->canonicalUrl(route('blog.category', ['slug' => $category->slug], false));
@@ -81,6 +87,7 @@ class BlogController extends Controller
             'posts' => $posts,
             'categories' => $categories,
             'activeCategory' => $category,
+            'blogPage' => $blogPage,
         ])->withViewData($this->seoViewData(
             title: $title,
             description: $description,
@@ -215,6 +222,19 @@ class BlogController extends Controller
             'twitterDescription' => $description,
             'twitterImage' => $imageUrl,
         ];
+    }
+
+    private function blogPageSettings(string $storeName): array
+    {
+        return array_merge([
+            'eyebrow' => 'A considered point of view',
+            'title' => 'The Journal',
+            'description' => 'Thoughtful guides, quiet discoveries, and the stories behind the things we choose to live with.',
+            'supportingText' => 'A little inspiration, whenever you need it.',
+            'metaTitle' => 'Journal | '.$storeName,
+            'metaDescription' => 'Ideas, guides, and stories from '.$storeName.'.',
+            'metaKeywords' => '',
+        ], Setting::get('blog', []));
     }
 
     private function breadcrumbSchema(BlogPost $post, string $canonicalUrl): array
