@@ -86,6 +86,7 @@ const DEFAULT_CARRIERS = ["DHL Express", "FedEx Priority", "UPS Worldwide", "USP
 export function AdminSettingsPage({ settings = {}, app_settings: appSettings = {}, allCountries: initialCountries = [], shippingMethods: serverShippingMethods = [], coupons: serverCoupons = [], products = [], categories = [] }) {
   const [activeTab, setActiveTab] = useState("general");
   const [savingGroup, setSavingGroup] = useState(null);
+  const [ogImageUploading, setOgImageUploading] = useState(false);
   const [pushStatus, setPushStatus] = useState("idle");
   const [countriesList, setCountriesList] = useState(initialCountries);
 
@@ -262,7 +263,7 @@ export function AdminSettingsPage({ settings = {}, app_settings: appSettings = {
               try {
                 const response = await fetch("/admin/api/upload", {
                   method: "POST",
-                  headers: { "X-CSRF-TOKEN": csrfToken() },
+                  headers: { "Accept": "application/json", "X-CSRF-TOKEN": csrfToken() },
                   body: formData,
                 });
 
@@ -322,6 +323,7 @@ export function AdminSettingsPage({ settings = {}, app_settings: appSettings = {
     ogTitle: `${general.storeName || "Store"} — Modern Essentials`,
     ogDescription: "Curated essentials for conscious modern living.",
     ogImage: "",
+    twitterImage: "",
     googleAnalyticsId: "",
     facebookPixelId: "",
     robotsTxt: "User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: /sitemap.xml",
@@ -418,6 +420,38 @@ export function AdminSettingsPage({ settings = {}, app_settings: appSettings = {
   ]);
 
   // Generic Save for any Settings Group
+  const handleOgImageUpload = async (file) => {
+    setOgImageUploading(true);
+    const formData = new FormData();
+    formData.append("image", file);
+    formData.append("folder", "seo-social");
+
+    try {
+      const response = await fetch("/admin/api/upload", {
+        method: "POST",
+        headers: { "X-CSRF-TOKEN": csrfToken() },
+        body: formData,
+      });
+      const result = await response.json();
+
+      if (!response.ok || !result.success || !result.og_image || !result.twitter_image) {
+        toast.error(result.message || "Social image upload failed.");
+        return;
+      }
+
+      setSeo((current) => ({
+        ...current,
+        ogImage: result.og_image,
+        twitterImage: result.twitter_image,
+      }));
+      toast.success("Social images generated. Save SEO to publish them.");
+    } catch {
+      toast.error("Social image upload failed. Check your connection and try again.");
+    } finally {
+      setOgImageUploading(false);
+    }
+  };
+
   const handleSaveSettings = async (group, data) => {
     setSavingGroup(group);
     try {
@@ -1939,7 +1973,7 @@ export function AdminSettingsPage({ settings = {}, app_settings: appSettings = {
                   <button
                     type="button"
                     onClick={() => handleSaveSettings("seo", seo)}
-                    disabled={savingGroup === "seo"}
+                    disabled={savingGroup === "seo" || ogImageUploading}
                     className="flex h-9 items-center gap-1.5 rounded-xl bg-slate-900 px-4 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50"
                   >
                     <Save className="size-3.5" />
@@ -1999,15 +2033,47 @@ export function AdminSettingsPage({ settings = {}, app_settings: appSettings = {
                     </div>
                   </div>
 
-                  <div>
-                    <label className="text-xs font-bold uppercase tracking-wider text-slate-500">Open Graph Image URL</label>
-                    <input
-                      type="text"
-                      value={seo.ogImage || ""}
-                      onChange={(e) => setSeo({ ...seo, ogImage: e.target.value })}
-                      placeholder="https://example.com/og-image.jpg"
-                      className="mt-1 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs focus:border-slate-900 focus:bg-white focus:outline-none"
-                    />
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <label className="text-xs font-bold uppercase tracking-wider text-slate-500">Social Preview Image</label>
+                        <p className="mt-1 text-[11px] text-slate-500">Upload one image; it is optimized and fitted without cropping for each platform.</p>
+                      </div>
+                      <label className={cn(
+                        "flex h-9 cursor-pointer items-center gap-2 rounded-xl bg-slate-900 px-3 text-xs font-bold text-white hover:bg-slate-800",
+                        ogImageUploading && "pointer-events-none opacity-50"
+                      )}>
+                        {ogImageUploading ? <Loader2 className="size-3.5 animate-spin" /> : <Upload className="size-3.5" />}
+                        <span>{ogImageUploading ? "Generating..." : "Upload Image"}</span>
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          className="hidden"
+                          disabled={ogImageUploading}
+                          onChange={(event) => {
+                            const file = event.target.files?.[0];
+                            if (file) handleOgImageUpload(file);
+                            event.target.value = "";
+                          }}
+                        />
+                      </label>
+                    </div>
+                    {seo.ogImage ? (
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <div className="space-y-1.5">
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Facebook · LinkedIn · WhatsApp · Discord · 1200 × 630</p>
+                          <img src={seo.ogImage} alt="Social preview for Open Graph platforms" className="aspect-[1200/630] w-full rounded-xl border border-slate-200 bg-white object-contain" />
+                        </div>
+                        {seo.twitterImage && (
+                          <div className="space-y-1.5">
+                            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">X · 1200 × 600</p>
+                            <img src={seo.twitterImage} alt="X social preview" className="aspect-[2/1] w-full rounded-xl border border-slate-200 bg-white object-contain" />
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <p className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">No custom social image uploaded. The store logo or default image will be used.</p>
+                    )}
                   </div>
 
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

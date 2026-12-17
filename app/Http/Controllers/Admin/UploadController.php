@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Services\ProductImageService;
+use App\Services\SocialImageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -16,7 +17,7 @@ class UploadController extends Controller
         $request->validate([
             'image' => ['nullable', 'file', 'mimes:jpeg,png,jpg,gif,webp,svg,pdf', 'max:20480'],
             'file' => ['nullable', 'file', 'mimes:jpeg,png,jpg,gif,webp,svg,pdf', 'max:20480'],
-            'folder' => ['nullable', 'string', 'in:products,branding,general,homepage,expenses,about,reviews'],
+            'folder' => ['nullable', 'string', 'in:products,branding,general,homepage,expenses,about,reviews,seo-social'],
         ]);
 
         $file = $request->file('image') ?? $request->file('file');
@@ -26,6 +27,19 @@ class UploadController extends Controller
 
         $folder = $request->input('folder', 'products');
         $size = $file->getSize();
+
+        if ($folder === 'seo-social') {
+            $request->validate([
+                'image' => ['required_without:file', 'file', 'image', 'mimes:jpeg,jpg,png,webp', 'max:20480', 'dimensions:max_width=10000,max_height=10000'],
+                'file' => ['required_without:image', 'file', 'image', 'mimes:jpeg,jpg,png,webp', 'max:20480', 'dimensions:max_width=10000,max_height=10000'],
+            ]);
+
+            return response()->json([
+                'success' => true,
+                ...SocialImageService::generate($file),
+                'original_size' => $size,
+            ]);
+        }
 
         $subDir = $folder === 'products' ? 'products/temp' : $folder;
         if ($folder === 'products' && in_array($file->getMimeType(), ['image/jpeg', 'image/png', 'image/webp'], true)) {

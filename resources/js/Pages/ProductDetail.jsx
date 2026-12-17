@@ -61,6 +61,8 @@ export function ProductDetailPage({
   reviewTotal = 0,
   canReview = false,
   hasReviewed: initialHasReviewed = false,
+  socialOgImage: serverSocialOgImage,
+  socialTwitterImage: serverSocialTwitterImage,
 }) {
   const { id, app_settings: appSettings = {}, auth = {} } = usePage().props;
   const storeName = appSettings.general?.storeName || "Store";
@@ -677,6 +679,8 @@ export function ProductDetailPage({
   const relatedProducts = serverRelatedProducts || [];
   const productPrice = Number(product?.price || 0);
   const productImage = product?.images?.[0]?.image_url || product?.image;
+  const socialOgImage = serverSocialOgImage || productImage;
+  const socialTwitterImage = serverSocialTwitterImage || socialOgImage;
   
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -733,7 +737,7 @@ export function ProductDetailPage({
           property="og:description"
           content={product?.seo_description || product?.tagline || product?.description || `Considered essentials from ${storeName}.`}
         />
-        {productImage && <meta head-key="og:image" property="og:image" content={new URL(productImage, window.location.origin).href} />}
+        {socialOgImage && <meta head-key="og:image" property="og:image" content={new URL(socialOgImage, window.location.origin).href} />}
         <meta head-key="twitter:card" name="twitter:card" content="summary_large_image" />
         <meta head-key="twitter:title" name="twitter:title" content={product?.seo_title || `${product?.name || "Product"} | ${storeName}`} />
         <meta
@@ -741,7 +745,7 @@ export function ProductDetailPage({
           name="twitter:description"
           content={product?.seo_description || product?.tagline || product?.description || `Considered essentials from ${storeName}.`}
         />
-        {productImage && <meta head-key="twitter:image" name="twitter:image" content={new URL(productImage, window.location.origin).href} />}
+        {socialTwitterImage && <meta head-key="twitter:image" name="twitter:image" content={new URL(socialTwitterImage, window.location.origin).href} />}
         <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
         <script type="application/ld+json">{JSON.stringify(productSchema)}</script>
       </Head>

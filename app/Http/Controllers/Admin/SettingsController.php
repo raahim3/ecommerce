@@ -173,6 +173,7 @@ class SettingsController extends Controller
                 'ogTitle' => '',
                 'ogDescription' => 'Curated essentials for conscious modern living.',
                 'ogImage' => '',
+                'twitterImage' => '',
                 'googleAnalyticsId' => '',
                 'facebookPixelId' => '',
                 'robotsTxt' => "User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: /sitemap.xml",

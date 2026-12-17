@@ -131,7 +131,7 @@ class HomeController extends Controller
         }
         $requestRoot = rtrim(request()->root(), '/');
         $canonicalUrl = $requestRoot.route('home', [], false);
-        $ogImage = $seo['ogImage'] ?? ($general['logoLight'] ?? asset('build/assets/hero.jpg'));
+        $ogImage = $seo['ogImage'] ?: ($general['logoDark'] ?: ($general['logoLight'] ?: asset('build/assets/hero.jpg')));
         if (! filter_var($ogImage, FILTER_VALIDATE_URL)) {
             $ogImage = str_starts_with($ogImage, '//') ? 'https:'.$ogImage : (str_starts_with($ogImage, '/') ? $requestRoot.$ogImage : url($ogImage));
         }

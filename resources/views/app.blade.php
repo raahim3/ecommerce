@@ -25,19 +25,35 @@
     
     {{-- OpenGraph Tags --}}
     @php
-      $normalizedOgImage = null;
-      if (!empty($ogImage)) {
-        if (filter_var($ogImage, FILTER_VALIDATE_URL)) {
-          $normalizedOgImage = $ogImage;
-        } elseif (str_starts_with($ogImage, '//')) {
-          $normalizedOgImage = 'https:' . $ogImage;
-        } elseif (str_starts_with($ogImage, '/')) {
-          $normalizedOgImage = rtrim(request()->root(), '/') . $ogImage;
-        } else {
-          $normalizedOgImage = url($ogImage);
-        }
+      $seoSettings = \App\Models\Setting::get('seo', []);
+      $isProductPage = ($ogType ?? null) === 'product';
+      if (!$isProductPage && !empty($seoSettings['ogImage'])) {
+        $ogImage = $seoSettings['ogImage'];
       }
+
+      $normalizeSocialImage = static function ($image) {
+        if (empty($image)) {
+          return null;
+        }
+        if (filter_var($image, FILTER_VALIDATE_URL)) {
+          return $image;
+        }
+        if (str_starts_with($image, '//')) {
+          return 'https:' . $image;
+        }
+        if (str_starts_with($image, '/')) {
+          return rtrim(request()->root(), '/') . $image;
+        }
+
+        return url($image);
+      };
+
+      $normalizedOgImage = $normalizeSocialImage($ogImage ?? null);
       $normalizedOgImage = $normalizedOgImage ?: asset('build/assets/hero.jpg');
+      $twitterImageValue = $isProductPage
+        ? ($twitterImage ?? $ogImage ?? null)
+        : (($seoSettings['twitterImage'] ?? null) ?: (($seoSettings['ogImage'] ?? null) ?: ($twitterImage ?? $ogImage ?? null)));
+      $normalizedTwitterImage = $normalizeSocialImage($twitterImageValue) ?: $normalizedOgImage;
 
       $normalizedOgUrl = null;
       if (!empty($ogUrl)) {
@@ -73,6 +89,7 @@
     @if(isset($twitterDescription))
       <meta name="twitter:description" content="{{ $twitterDescription }}" data-inertia="twitter:description">
     @endif
+    <meta name="twitter:image" content="{{ $normalizedTwitterImage }}" data-inertia="twitter:image">
     
     {{-- JSON-LD Schema --}}
     @if(isset($jsonLd))
@@ -80,7 +97,6 @@
     @endif
 
     @php
-      $seoSettings = \App\Models\Setting::get('seo', []);
       $gaId = $seoSettings['googleAnalyticsId'] ?? '';
     @endphp
 

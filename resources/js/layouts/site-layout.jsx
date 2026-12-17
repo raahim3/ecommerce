@@ -25,10 +25,14 @@ export function SiteLayout({ children }) {
   const canonicalUrl = typeof window !== "undefined" ? `${window.location.origin}${path}` : "/";
   const isPrivatePage = ["/checkout", "/account", "/wishlist", "/login", "/register", "/forgot-password"].includes(path)
     || path.startsWith("/reset-password");
-  const socialImageValue = seo.ogImage || general.logoLight || "/build/assets/hero.jpg";
+  const socialImageValue = seo.ogImage || general.logoDark || general.logoLight || "/build/assets/hero.jpg";
   const socialImage = typeof window !== "undefined"
     ? new URL(socialImageValue, window.location.origin).href
     : socialImageValue;
+  const twitterImageValue = seo.twitterImage || socialImageValue;
+  const twitterImage = typeof window !== "undefined"
+    ? new URL(twitterImageValue, window.location.origin).href
+    : twitterImageValue;
 
   const pixelId = seo.facebookPixelId || "";
 
@@ -49,7 +53,7 @@ export function SiteLayout({ children }) {
         <meta head-key="twitter:card" name="twitter:card" content="summary_large_image" />
         <meta head-key="twitter:title" name="twitter:title" content={seo.ogTitle || pageTitle} />
         <meta head-key="twitter:description" name="twitter:description" content={seo.ogDescription || pageDescription} />
-        <meta head-key="twitter:image" name="twitter:image" content={socialImage} />
+        <meta head-key="twitter:image" name="twitter:image" content={twitterImage} />
         {pixelId && (
           <script>{`
             !function(f,b,e,v,n,t,s)

@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\Review;
 use App\Models\Setting;
 use App\Services\ProductImageService;
+use App\Services\SocialImageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -71,16 +72,24 @@ class ProductController extends Controller
         $storeName = $general['storeName'] ?? '';
         $requestRoot = rtrim(request()->root(), '/');
         $productImage = $product->images->first()?->image_url ?? $product->image ?? asset('build/assets/hero.jpg');
+        $socialImages = SocialImageService::productVariantsForUrl($productImage);
         $canonicalPath = route('product-detail', ['slug' => $product->slug], false);
         $canonicalUrl = $requestRoot.$canonicalPath;
         $productDescription = substr($product->description ?? $product->tagline ?? $product->name, 0, 160);
         $metaTitle = $product->seo_title ?: ($product->name.' | '.$storeName);
         $metaDescription = $product->seo_description ?: $productDescription;
         $metaKeywords = $product->seo_keywords ?? '';
-        $ogImage = filter_var($productImage, FILTER_VALIDATE_URL)
-            ? $productImage
-            : (str_starts_with($productImage, '//') ? 'https:'.$productImage : (str_starts_with($productImage, '/') ? $requestRoot.$productImage : url($productImage)));
-        $ogImage = filter_var($ogImage, FILTER_VALIDATE_URL) ? $ogImage : asset('build/assets/hero.jpg');
+        $normalizeImageUrl = static function (string $image): string {
+            if (filter_var($image, FILTER_VALIDATE_URL)) {
+                return $image;
+            }
+
+            return str_starts_with($image, '//')
+                ? 'https:'.$image
+                : (str_starts_with($image, '/') ? rtrim(request()->root(), '/').$image : url($image));
+        };
+        $ogImage = $normalizeImageUrl($socialImages['og_image'] ?? $productImage);
+        $twitterImage = $normalizeImageUrl($socialImages['twitter_image'] ?? $productImage);
 
         return Inertia::render('ProductDetail', [
             'product' => $product,
@@ -93,6 +102,8 @@ class ProductController extends Controller
             'reviewTotal' => $initialReviews->total(),
             'canReview' => (bool) $canReview,
             'hasReviewed' => $hasReviewed,
+            'socialOgImage' => $ogImage,
+            'socialTwitterImage' => $twitterImage,
         ])->withViewData([
             'metaTitle' => $metaTitle,
             'metaDescription' => $metaDescription,
@@ -103,6 +114,7 @@ class ProductController extends Controller
             'ogTitle' => $metaTitle,
             'ogDescription' => $metaDescription,
             'ogImage' => $ogImage,
+            'twitterImage' => $twitterImage,
             'ogUrl' => $canonicalUrl,
             'ogSiteName' => $storeName,
             'twitterCard' => 'summary_large_image',

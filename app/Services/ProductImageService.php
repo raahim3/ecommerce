@@ -123,6 +123,10 @@ class ProductImageService
             $processedUrls[] = $item;
         }
 
+        foreach ($processedUrls as $url) {
+            self::generateSocialVariants($url);
+        }
+
         ProductImage::where('product_id', $productId)->delete();
 
         foreach ($processedUrls as $sortOrder => $url) {
@@ -172,6 +176,32 @@ class ProductImageService
 
         return str_contains($path, '/storage/products/temp/')
             || str_contains($path, '/uploads/products/');
+    }
+
+    private static function generateSocialVariants(string $imageUrl): void
+    {
+        if (SocialImageService::productVariantsForUrl($imageUrl) !== null) {
+            return;
+        }
+
+        $sourceRelativePath = SocialImageService::productSourceRelativePath($imageUrl);
+        if ($sourceRelativePath === null) {
+            return;
+        }
+
+        $sourcePath = str_starts_with($sourceRelativePath, 'uploads/')
+            ? public_path($sourceRelativePath)
+            : Storage::disk('public')->path($sourceRelativePath);
+
+        if (! File::exists($sourcePath) || File::isDirectory($sourcePath)) {
+            return;
+        }
+
+        SocialImageService::generateFromPath(
+            $sourcePath,
+            'products/social',
+            hash('sha256', $sourceRelativePath),
+        );
     }
 
     private static function moveTempImageToProductDir(string $sourceUrl, string $relativeDirectory): ?string

@@ -130,7 +130,7 @@ class ShopController extends Controller
             'ogType' => 'website',
             'ogTitle' => 'Shop Curated Essentials | '.$storeName,
             'ogDescription' => 'Explore '.$storeName.'\'s curated collection of modern essentials.',
-            'ogImage' => $general['logoLight'] ?? asset('build/assets/hero.jpg'),
+            'ogImage' => $general['logoDark'] ?: ($general['logoLight'] ?: asset('build/assets/hero.jpg')),
             'ogUrl' => $canonicalUrl,
             'ogSiteName' => $storeName,
             'twitterCard' => 'summary_large_image',

@@ -95,6 +95,8 @@ class HandleInertiaRequests extends Middleware
             'metaKeywords' => 'luxury essentials, cashmere knitwear, studio headphones, leather accessories, Copenhagen design',
             'ogTitle' => '',
             'ogDescription' => 'Curated essentials for conscious modern living.',
+            'ogImage' => '',
+            'twitterImage' => '',
         ]);
         if (($general['storeName'] ?? null) && ($seo['metaTitle'] ?? null)) {
             $seo['metaTitle'] = preg_replace('/^ATELIER\\b/', $general['storeName'], $seo['metaTitle']);
